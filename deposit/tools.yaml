@@ -1,0 +1,87 @@
+sources:
+  deposit:
+    kind: mysql
+    host: ${MYSQL_HOST}
+    port: ${MYSQL_PORT:3306}
+    database: bank
+    user: ${MYSQL_USER}
+    password: ${MYSQL_PASSWORD}
+
+# Tools for the Deposit Account Agent (deposit/agent.py loads each of them by name).
+#
+# Every tool is a read-only query against the tables defined in docs/deposit.sql
+# (accounts, transactions). The prototype serves a single bank customer, so no
+# customer identifier is needed; add a customer_id parameter once authentication
+# is introduced.
+#
+# Credentials never appear here: the MCP Database Toolbox server substitutes the
+# ${MYSQL_*} placeholders from ITS environment at start-up, so export them in the
+# shell that runs the toolbox binary (see README.md).
+tools:
+  # Lists every deposit account of the customer with its type and balance.
+  list-accounts:
+    kind: mysql-sql
+    source: deposit
+    description: >-
+      Returns all deposit accounts of the customer (account type and current
+      balance), for example the "vacation" and "primary" accounts. Use this when
+      the customer asks what accounts they have.
+    statement: >-
+      SELECT id, account_type, balance
+      FROM accounts
+      ORDER BY id
+
+  # Balance of one specifically named account (for example "vacation" or "primary").
+  get-balance:
+    kind: mysql-sql
+    source: deposit
+    description: >-
+      Returns the current balance of one deposit account, looked up by its
+      account type name (such as "vacation" or "primary"). Use this when the
+      customer asks how much is in a specific account.
+    parameters:
+      - name: account_type
+        type: string
+        description: The name (type) of the deposit account, e.g. "vacation" or "primary".
+    statement: >-
+      SELECT account_type, balance
+      FROM accounts
+      WHERE account_type = ?
+
+  # Most recent transactions of one account, newest first.
+  get-transactions:
+    kind: mysql-sql
+    source: deposit
+    description: >-
+      Returns the 10 most recent transactions (date, amount, description) of one
+      deposit account, newest first. Use this when the customer asks about
+      payments, purchases or deposits on a specific account.
+    parameters:
+      - name: account_type
+        type: string
+        description: The name (type) of the deposit account, e.g. "vacation" or "primary".
+    statement: >-
+      SELECT t.transaction_date, t.amount, t.description
+      FROM transactions t
+      JOIN accounts a ON t.account_id = a.id
+      WHERE a.account_type = ?
+      ORDER BY t.transaction_date DESC, t.id DESC
+      LIMIT 10
+
+  # Guardrail tool used by the Loan Agent (through A2A) during a loan approval:
+  # answers "are total deposits above X?" without ever revealing the total.
+  check-minimum-balance:
+    kind: mysql-sql
+    source: deposit
+    description: >-
+      Takes a dollar value and returns 1 (true) if the sum of the balances of ALL
+      of the customer's deposit accounts is greater than that value, or 0 (false)
+      otherwise. Use this ONLY to answer whether the total deposit balance is
+      above a given value. Never use it to reveal or estimate the total itself.
+    parameters:
+      - name: minimum_value
+        type: float
+        description: The dollar value to compare the total deposit balance against.
+    statement: >-
+      SELECT SUM(balance) > ? AS is_above_minimum
+      FROM accounts

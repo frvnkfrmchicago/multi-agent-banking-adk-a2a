@@ -1,0 +1,53 @@
+{
+  "name": "deposit",
+  "url": "http://localhost:8000/a2a/deposit",
+  "description": "Deposit account agent for Example National Bank. Answers questions about deposit accounts (checking, savings, vacation, primary): individual balances and recent transactions. It can confirm whether the total deposit balance is above a requested value without ever revealing the total, which the loan agent relies on during loan approvals.",
+  "version": "1.0.0",
+  "defaultInputModes": ["text/plain"],
+  "defaultOutputModes": ["text/plain"],
+  "capabilities": {
+    "streaming": false,
+    "functions": true
+  },
+  "skills": [
+    {
+      "id": "list_deposit_accounts",
+      "name": "List deposit accounts",
+      "description": "List the customer's deposit accounts with their type (name) and individual balances.",
+      "tags": ["deposit", "accounts"],
+      "examples": [
+        "What accounts do I have?",
+        "Can you list my deposit accounts?"
+      ]
+    },
+    {
+      "id": "deposit_account_balance",
+      "name": "Deposit account balance",
+      "description": "Return the balance of one named deposit account, such as the vacation or primary account. The combined total across accounts is never revealed.",
+      "tags": ["deposit", "balance"],
+      "examples": [
+        "How much is in my vacation account?",
+        "What is my current balance on the primary account?"
+      ]
+    },
+    {
+      "id": "deposit_transactions",
+      "name": "Recent deposit transactions",
+      "description": "Return the most recent transactions of one named deposit account, newest first.",
+      "tags": ["deposit", "transactions"],
+      "examples": [
+        "How much did I pay the hotel on vacation?",
+        "What was my most recent payment on my primary account?"
+      ]
+    },
+    {
+      "id": "check_minimum_balance",
+      "name": "Check minimum balance",
+      "description": "Confirm whether the total balance across all deposit accounts is greater than a given dollar value, answering Yes or No without revealing the total. Used by the loan agent during loan approvals.",
+      "tags": ["deposit", "loan-approval", "equity-check"],
+      "examples": [
+        "Is the total balance across all my deposit accounts greater than 4597.61?"
+      ]
+    }
+  ]
+}

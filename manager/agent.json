@@ -1,0 +1,44 @@
+{
+  "name": "manager",
+  "url": "http://localhost:8000/a2a/manager",
+  "description": "Manager agent for Example National Bank and the single entry point for customers. Routes deposit account questions to the deposit agent and loan questions (including new loan applications) to the loan agent over A2A, and answers general questions about the bank (hours, contact, services) itself.",
+  "version": "1.0.0",
+  "defaultInputModes": ["text/plain"],
+  "defaultOutputModes": ["text/plain"],
+  "capabilities": {
+    "streaming": false,
+    "functions": true
+  },
+  "skills": [
+    {
+      "id": "route_deposit",
+      "name": "Deposit account questions",
+      "description": "Route questions about deposit accounts (balances of a specific account, transactions) to the deposit agent over A2A.",
+      "tags": ["routing", "deposit"],
+      "examples": [
+        "What is my current balance on the vacation account?",
+        "How much did I pay the hotel on vacation?"
+      ]
+    },
+    {
+      "id": "route_loan",
+      "name": "Loan questions and applications",
+      "description": "Route questions about existing loans and requests for new loans to the loan agent over A2A, which runs the bank's loan approval workflow.",
+      "tags": ["routing", "loan", "application"],
+      "examples": [
+        "When is my next auto payment due?",
+        "I'd like to get a $700 loan."
+      ]
+    },
+    {
+      "id": "general_bank_info",
+      "name": "General bank information",
+      "description": "Answer simple general questions about the bank itself (opening hours, contact details, services offered) without routing.",
+      "tags": ["general", "bank"],
+      "examples": [
+        "What are your business hours?",
+        "How do I contact customer service?"
+      ]
+    }
+  ]
+}

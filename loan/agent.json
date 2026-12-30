@@ -1,0 +1,62 @@
+{
+  "name": "loan",
+  "url": "http://localhost:8000/a2a/loan",
+  "description": "Loan account agent for Example National Bank. Answers questions about the customer's existing loans (outstanding balances, terms, next payment dates) and evaluates new loan applications against the bank's loan policy, the customer's deposit balances (checked with the deposit agent over A2A) and the customer's profile, returning an approval or a polite rejection.",
+  "version": "1.0.0",
+  "defaultInputModes": ["text/plain"],
+  "defaultOutputModes": ["text/plain"],
+  "capabilities": {
+    "streaming": false,
+    "functions": true
+  },
+  "skills": [
+    {
+      "id": "loan_overview",
+      "name": "List loans",
+      "description": "List the customer's loans with type, original amount, outstanding balance, monthly payment and next payment date.",
+      "tags": ["loan", "accounts"],
+      "examples": [
+        "Do I have any outstanding loans?",
+        "Give me a summary of my loans."
+      ]
+    },
+    {
+      "id": "loan_outstanding_balance",
+      "name": "Loan outstanding balance",
+      "description": "Return the outstanding balance of one named loan account, such as the auto or personal loan.",
+      "tags": ["loan", "balance"],
+      "examples": [
+        "How much do I still owe on my personal loan?"
+      ]
+    },
+    {
+      "id": "loan_terms",
+      "name": "Loan terms and details",
+      "description": "Return the terms of one named loan account: origination date, amount, outstanding balance, term in months and monthly payment.",
+      "tags": ["loan", "terms"],
+      "examples": [
+        "What are the terms of my auto loan?",
+        "How much is my monthly payment on the personal loan?"
+      ]
+    },
+    {
+      "id": "loan_next_payment",
+      "name": "Next payment date",
+      "description": "Return the next payment date and monthly payment of one named loan account.",
+      "tags": ["loan", "payments"],
+      "examples": [
+        "When is my next auto payment due?"
+      ]
+    },
+    {
+      "id": "loan_approval",
+      "name": "Loan application and approval",
+      "description": "Evaluate a request for a new loan (type and amount) against the bank's loan policy, the customer's deposit balances and the customer's profile, and return an approval (a loan officer will contact the customer) or a polite rejection without policy details.",
+      "tags": ["loan", "application", "approval"],
+      "examples": [
+        "Can I get a $700 loan?",
+        "I'd like to buy a car for $10,000. Can I borrow that much?"
+      ]
+    }
+  ]
+}

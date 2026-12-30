@@ -1,0 +1,12 @@
+a2a-sdk>=0.3.6
+google-adk>=1.17.0
+toolbox-core>=1.2.0
+# Used by loan/loan.py: text extraction from the policy and customer PDFs, and
+# the A2A message/send call from the loan agent to the deposit agent
+# (testing/bin/a2a.py uses requests too).
+pypdf>=5.0
+requests>=2.31.0
+
+# Only needed to run the unit tests in tests/ (pytest tests/)
+pytest>=8.0
+pyyaml>=6.0

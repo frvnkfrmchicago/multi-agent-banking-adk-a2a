@@ -1,0 +1,17 @@
+# Virtual environment, Python caches and tool caches
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.adk/
+
+# Never commit real configuration or credentials
+.env
+.env.*
+!.env-sample
+
+# Evaluation outputs produced by testing/bin/a2a.py in the lab
+test_results.csv
+test_results.json
+test_results.txt
+testing/test_results.*

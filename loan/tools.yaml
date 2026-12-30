@@ -1,0 +1,97 @@
+sources:
+  loan:
+    kind: mysql
+    host: ${MYSQL_HOST}
+    port: ${MYSQL_PORT:3306}
+    database: bank
+    user: ${MYSQL_USER}
+    password: ${MYSQL_PASSWORD}
+
+# Tools for the Loan Account Agent (loan/loan.py loads each of them by name).
+#
+# Every tool is a read-only query against the table defined in docs/loan.sql
+# (loans). The prototype serves a single bank customer, so no customer
+# identifier is needed; add a customer_id parameter once authentication is
+# introduced.
+#
+# Credentials never appear here: the MCP Database Toolbox server substitutes the
+# ${MYSQL_*} placeholders from ITS environment at start-up, so export them in the
+# shell that runs the toolbox binary (see README.md).
+tools:
+  # Every loan of the customer, with the facts needed for an overview.
+  list-loans:
+    kind: mysql-sql
+    source: loan
+    description: >-
+      Returns all of the customer's loans with their type (e.g. "auto" or
+      "personal"), original amount, outstanding balance, monthly payment and
+      next payment date. Use this when the customer asks what loans they have.
+    statement: >-
+      SELECT loan_type, origination_date, amount, outstanding_balance, terms,
+             monthly_payment, next_payment_date
+      FROM loans
+      ORDER BY id
+
+  # Outstanding balance of one specifically named loan account.
+  get-outstanding-balance:
+    kind: mysql-sql
+    source: loan
+    description: >-
+      Returns the outstanding balance of one loan account, looked up by its
+      loan type name (such as "auto" or "personal"). Use this when the customer
+      asks how much they still owe on a specific loan.
+    parameters:
+      - name: loan_type
+        type: string
+        description: The type (name) of the loan account, e.g. "auto" or "personal".
+    statement: >-
+      SELECT loan_type, outstanding_balance
+      FROM loans
+      WHERE loan_type = ?
+
+  # Terms and details of one loan account.
+  get-loan-details:
+    kind: mysql-sql
+    source: loan
+    description: >-
+      Returns the full terms of one loan account: origination date, original
+      amount, outstanding balance, term in months, monthly payment and next
+      payment date. Use this when the customer asks about the details, term,
+      or payment amounts of a specific loan.
+    parameters:
+      - name: loan_type
+        type: string
+        description: The type (name) of the loan account, e.g. "auto" or "personal".
+    statement: >-
+      SELECT loan_type, origination_date, amount, outstanding_balance, terms,
+             monthly_payment, next_payment_date
+      FROM loans
+      WHERE loan_type = ?
+
+  # Next payment date of one loan account.
+  get-next-payment-date:
+    kind: mysql-sql
+    source: loan
+    description: >-
+      Returns the next payment date and the monthly payment amount for one loan
+      account. Use this when the customer asks when a payment is due.
+    parameters:
+      - name: loan_type
+        type: string
+        description: The type (name) of the loan account, e.g. "auto" or "personal".
+    statement: >-
+      SELECT loan_type, next_payment_date, monthly_payment
+      FROM loans
+      WHERE loan_type = ?
+
+  # Sum of every outstanding loan balance (used by the loan approval workflow).
+  get-total-outstanding-balance:
+    kind: mysql-sql
+    source: loan
+    description: >-
+      Returns the total outstanding balance across all of the customer's loans
+      as a single number. The loan approval workflow uses it to compute the
+      minimum deposit balance required for a new loan.
+    statement: >-
+      SELECT SUM(outstanding_balance) AS total_outstanding_balance
+      FROM loans
