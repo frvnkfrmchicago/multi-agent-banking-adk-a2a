@@ -7,6 +7,10 @@ from contextlib import contextmanager, ExitStack
 import csv
 import time
 
+# Seconds to wait for an agent's answer. The loan approval workflow runs several agents in
+# sequence, which can take longer than the original 120 second default. Set with --timeout.
+REQUEST_TIMEOUT = 120.0
+
 @contextmanager
 def output_manager(out, formats):
     handles = {}
@@ -136,7 +140,7 @@ def handle_prompt_request(url, prompt, task=None, context=None, message=None, ha
             "message": message_data
         }
     }
-    response = requests.post(url, json=payload)
+    response = requests.post(url, json=payload, timeout=REQUEST_TIMEOUT)
     process_response(response, handles, payload)
 
 def handle_infile(infile, handles, delay=0):
@@ -186,9 +190,13 @@ def main():
     parser.add_argument('--delay', type=float, default=0,
                         help='Seconds to wait between messages when using --in (default 0). '
                              'Use it to stay under a per-minute model quota.')
+    parser.add_argument('--timeout', type=float, default=120.0,
+                        help='Seconds to wait for each answer (default 120).')
     parser.add_argument('--format', nargs='+', choices=['json', 'csv', 'txt'], help='The output format(s).')
 
     args = parser.parse_args()
+    global REQUEST_TIMEOUT
+    REQUEST_TIMEOUT = args.timeout
 
     url = args.url
     card = args.card
