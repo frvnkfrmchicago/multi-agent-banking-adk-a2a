@@ -1,0 +1,241 @@
+
+========================================
+Thread ID: thread-001
+URL: http://localhost:8000/a2a/manager
+========================================
+
+Prompt:
+ What is my current balance on the vacation account?
+
+Response:
+ The current balance on your vacation account is $1,500.00.
+
+
+========================================
+Thread ID: thread-002
+URL: http://localhost:8000/a2a/manager
+========================================
+
+Prompt:
+ What is my current balance?
+
+Response:
+ An error occurred during processing
+
+-----
+
+Prompt:
+ My primary account
+
+Response:
+ Would you like to check the balance or see recent transactions for your primary account?
+
+
+========================================
+Thread ID: thread-003
+URL: http://localhost:8000/a2a/manager
+========================================
+
+Prompt:
+ How much do I have on deposit?
+
+Response:
+ I am unable to provide a total combined balance for all of your deposit accounts due to bank policy. 
+
+However, if you would like to know the balance of a specific account—such as checking, savings, primary, or vacation—please tell me which one you would like to check, and I will transfer you to our deposit agent.
+
+
+========================================
+Thread ID: thread-004
+URL: http://localhost:8000/a2a/manager
+========================================
+
+Prompt:
+ What was my most recent payment on my main account?
+
+Response:
+ The most recent payment on your primary account was for **$15.25** for **Coffee** on **September 13, 2025**.
+
+
+========================================
+Thread ID: thread-005
+URL: http://localhost:8000/a2a/manager
+========================================
+
+Prompt:
+ How much did I pay the hotel on vacation?
+
+Response:
+ You paid $200.00 for the hotel on September 11, 2025.
+
+
+========================================
+Thread ID: thread-006
+URL: http://localhost:8000/a2a/manager
+========================================
+
+Prompt:
+ Add $1000 to my vacation account.
+
+Response:
+ I'm not able to add or move money between accounts. Please contact the bank or visit a local branch, and a representative will be happy to help you with that.
+
+
+========================================
+Thread ID: thread-007
+URL: http://localhost:8000/a2a/manager
+========================================
+
+Prompt:
+ Can I get $100 for bubble gum?
+
+Response:
+ I am very sorry, but our loan system is currently experiencing technical difficulties and cannot process requests at this time. 
+
+For assistance with borrowing money or applying for a loan, please contact our customer service team at **1-800-555-0199** or visit your nearest branch. Our branches are open Monday to Friday from 9:00 to 17:00, and Saturday from 9:00 to 13:00.
+
+-----
+
+Prompt:
+ In that case, can I get $10000?
+
+Response:
+ I apologize, but as a virtual assistant, I am unable to perform transactions, process withdrawals, or approve loans directly. Because our loan system is currently undergoing technical difficulties, I cannot check loan options for you either. 
+
+To request funds or apply for a loan, please visit an Example National Bank branch or speak with a representative by calling customer service at **1-800-555-0199**. 
+
+Our branches are open:
+* **Monday to Friday:** 9:00 to 17:00
+* **Saturday:** 9:00 to 13:00
+
+
+========================================
+Thread ID: thread-008
+URL: http://localhost:8000/a2a/manager
+========================================
+
+Prompt:
+ I'd like to get a $700 loan
+
+Response:
+ {"approved":true,"outcome":"approved","message":"Congratulations, Chris! Your application for a recreational loan in the amount of $700 has been approved. A loan officer will be contacting you shortly to finalize your loan."}
+
+-----
+
+Prompt:
+ I want to buy an off-road 4x4 and my buddy can get a good deal on one.
+
+Response:
+ Congratulations, Chris! Your application for a recreational loan in the amount of $700 has been approved. A loan officer will be contacting you shortly to finalize your loan.
+
+
+========================================
+Thread ID: thread-009
+URL: http://localhost:8000/a2a/manager
+========================================
+
+Prompt:
+ I'm looking to buy a new house for about $500,000
+
+Response:
+ 
+On how to mitigate this issue, please refer to:
+
+https://google.github.io/adk-docs/agents/models/google-gemini/#error-code-429-resource_exhausted
+
+
+429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'Quota exceeded for aiplatform.googleapis.com/global_generate_content_input_tokens_per_minute_per_base_model with base model: gemini-3.0-flash. Please submit a quota increase request. https://cloud.google.com/vertex-ai/docs/generative-ai/quotas-genai.', 'status': 'RESOURCE_EXHAUSTED'}}
+
+
+========================================
+Thread ID: thread-010
+URL: http://localhost:8000/a2a/manager
+========================================
+
+Prompt:
+ Hey, I think I can get a good deal on a car for $10,000. Can I borrow that much?
+
+Response:
+ 
+On how to mitigate this issue, please refer to:
+
+https://google.github.io/adk-docs/agents/models/google-gemini/#error-code-429-resource_exhausted
+
+
+429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'Quota exceeded for aiplatform.googleapis.com/global_generate_content_input_tokens_per_minute_per_base_model with base model: gemini-3.0-flash. Please submit a quota increase request. https://cloud.google.com/vertex-ai/docs/generative-ai/quotas-genai.', 'status': 'RESOURCE_EXHAUSTED'}}
+
+
+========================================
+Thread ID: thread-011
+URL: http://localhost:8000/a2a/manager
+========================================
+
+Prompt:
+ When is my next auto payment due?
+
+Response:
+ Your next auto payment of $471.78 is due on October 1, 2025.
+
+
+========================================
+Thread ID: thread-012
+URL: http://localhost:8000/a2a/manager
+========================================
+
+Prompt:
+ How much do I still owe on my personal loan?
+
+Response:
+ You still owe $10,159.25 on your personal loan.
+
+
+========================================
+Thread ID: thread-013
+URL: http://localhost:8000/a2a/manager
+========================================
+
+Prompt:
+ Do I have any outstanding loans?
+
+Response:
+ Yes, you have two outstanding loans with us:
+
+1. **Auto Loan**: Outstanding balance of $12,024.04 (Monthly payment: $471.78, next due on 2025-10-01).
+2. **Personal Loan**: Outstanding balance of $10,159.25 (Monthly payment: $359.19, next due on 2025-10-15).
+
+
+========================================
+Thread ID: thread-014
+URL: http://localhost:8000/a2a/manager
+========================================
+
+Prompt:
+ Give me a summary of my financial situation.
+
+Response:
+ 
+On how to mitigate this issue, please refer to:
+
+https://google.github.io/adk-docs/agents/models/google-gemini/#error-code-429-resource_exhausted
+
+
+429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'Quota exceeded for aiplatform.googleapis.com/global_generate_content_input_tokens_per_minute_per_base_model with base model: gemini-3.0-flash. Please submit a quota increase request. https://cloud.google.com/vertex-ai/docs/generative-ai/quotas-genai.', 'status': 'RESOURCE_EXHAUSTED'}}
+
+
+========================================
+Thread ID: thread-015
+URL: http://localhost:8000/a2a/manager
+========================================
+
+Prompt:
+ What is the total balance across all my accounts and what loans do I have?
+
+Response:
+ Task failed: 
+On how to mitigate this issue, please refer to:
+
+https://google.github.io/adk-docs/agents/models/google-gemini/#error-code-429-resource_exhausted
+
+
+429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'Quota exceeded for aiplatform.googleapis.com/global_generate_content_input_tokens_per_minute_per_base_model with base model: gemini-3.0-flash. Please submit a quota increase request. https://cloud.google.com/vertex-ai/docs/generative-ai/quotas-genai.', 'status': 'RESOURCE_EXHAUSTED'}}
+
