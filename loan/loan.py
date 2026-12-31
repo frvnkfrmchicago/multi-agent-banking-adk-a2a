@@ -883,10 +883,39 @@ gather_information_agent = ParallelAgent(
     sub_agents=[outstanding_balance_agent, policy_agent, user_profile_agent],
 )
 
+class PauseAgent(BaseAgent):
+  """Waits a fixed time between workflow stages.
+
+  The VM Lab project has a Gemini quota of 10,000 input tokens per minute per
+  model. Run back to back, the approval workflow spends more than that inside
+  one request and the model answers 429 RESOURCE_EXHAUSTED. A pause between
+  stages lets each stage start in a new one-minute window. The pause length
+  comes from LOAN_STAGE_PAUSE_SECONDS (default 0, which adds no waiting).
+  """
+
+  seconds: float = 0.0  # pydantic field: BaseAgent only keeps declared fields
+
+  def __init__(self, name: str, seconds: float):
+    super().__init__(name=name, seconds=seconds)
+    if seconds > 0:
+      self.description = (
+          f"Waits {seconds:.0f} seconds so the next stage starts in a new"
+          " one-minute model quota window."
+      )
+
+  async def _run_async_impl(self, ctx: InvocationContext) -> AsyncGenerator[Event, None]:
+    if self.seconds > 0:
+      logger.info("%s: waiting %.0f seconds", self.name, self.seconds)
+      await asyncio.sleep(self.seconds)
+    yield Event(author=self.name, invocation_id=ctx.invocation_id)
+
+
 # The loan approval sub-agent of the root loan agent. Each step stores its
 # result in the session state for the next one:
 #   requested_loan -> (outstanding_balance, policy_criteria, customer_profile)
 #   -> minimum_deposit_balance -> equity_check -> loan_decision
+# The two PauseAgents separate the stages that spend the most input tokens.
+LOAN_STAGE_PAUSE_SECONDS = float(os.environ.get("LOAN_STAGE_PAUSE_SECONDS", "0"))
 loan_approval_agent = SequentialAgent(
     name="loan_approval_agent",
     description=(
@@ -897,7 +926,9 @@ loan_approval_agent = SequentialAgent(
     ),
     sub_agents=[
         get_requested_value_agent,
+        PauseAgent("quota_pause_after_request", LOAN_STAGE_PAUSE_SECONDS),
         gather_information_agent,
+        PauseAgent("quota_pause_after_gathering", LOAN_STAGE_PAUSE_SECONDS),
         total_value_agent,
         check_equity_agent,
         final_decision_agent,

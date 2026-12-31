@@ -50,9 +50,22 @@ def test_approval_workflow_is_a_sequential_agent_containing_a_parallel_agent():
 
 def test_approval_workflow_runs_the_steps_in_policy_order():
   names = [agent.name for agent in loan.loan_approval_agent.sub_agents]
-  assert names == [
+  # The quota_pause_* agents (see PauseAgent) only wait between stages; with the
+  # default LOAN_STAGE_PAUSE_SECONDS=0 they add no delay. The working stages keep
+  # the policy order.
+  working = [name for name in names if not name.startswith("quota_pause_")]
+  assert working == [
       "get_requested_value_agent",
       "gather_information_agent",
+      "total_value_agent",
+      "check_equity_agent",
+      "final_decision_agent",
+  ]
+  assert names == [
+      "get_requested_value_agent",
+      "quota_pause_after_request",
+      "gather_information_agent",
+      "quota_pause_after_gathering",
       "total_value_agent",
       "check_equity_agent",
       "final_decision_agent",
