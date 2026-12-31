@@ -23,6 +23,7 @@ Contents
    details, thresholds or customer ratings.
 """
 
+import asyncio
 import io
 import json
 import logging
@@ -49,7 +50,10 @@ from toolbox_core import ToolboxSyncClient
 
 # Use the Gemini 3.8 Flash model since it performs quickly
 # and handles the processing well.
-model = "gemini-3.8-flash"
+# BANK_MODEL lets the lab override the model without editing the code. The VM Lab run
+# used BANK_MODEL=gemini-3.5-flash-lite: the lab project's per-minute input-token
+# quota for gemini-3.8-flash was too low for the approval workflow and answered 429.
+model = os.environ.get("BANK_MODEL", "gemini-3.8-flash")
 
 logger = logging.getLogger(__name__)
 
@@ -113,7 +117,7 @@ LOAN_CUSTOMER_INFO_BLOB_NAME = os.environ.get(
 # points at the deposit agent on the default port. Override it with
 # DEPOSIT_AGENT_URL if you run the agents on another host or port.
 DEPOSIT_AGENT_URL = os.environ.get("DEPOSIT_AGENT_URL", "http://localhost:8000/a2a/deposit")
-A2A_REQUEST_TIMEOUT_SECONDS = 120.0
+A2A_REQUEST_TIMEOUT_SECONDS = 300.0
 
 
 def _download_blob_as_bytes(bucket: str, blob_name: str) -> bytes:
@@ -257,13 +261,20 @@ def a2a_send_message(
   return extract_text_from_a2a_result(data.get("result"))
 
 
-def ask_deposit_agent(minimum_value: float) -> str:
+async def ask_deposit_agent(minimum_value: float) -> str:
   """Asks the Deposit Account Agent, over the A2A protocol, whether the total balance
   across all of the customer's deposit accounts is greater than ``minimum_value``.
 
   The deposit agent answers with its ``check-minimum-balance`` tool and replies
   "Yes" or "No" without ever revealing the total. This is the only channel
   through which the loan agent learns anything about deposit balances.
+
+  This function is ``async`` on purpose. All three agents run inside one
+  ``adk web --a2a`` process, and ADK runs a plain (synchronous) tool function
+  directly on the server's event loop. A blocking HTTP call from the loan agent
+  to the deposit agent would then wait for a request that the same event loop
+  can never serve, and it times out after the HTTP timeout. Running the call in
+  a worker thread (``asyncio.to_thread``) keeps the loop free to serve it.
 
   Args:
     minimum_value: The minimum total deposit balance the loan requires.
@@ -275,7 +286,7 @@ def ask_deposit_agent(minimum_value: float) -> str:
       "Is the total balance across all of my deposit accounts greater than"
       f" {minimum_value:.2f}? Please answer Yes or No."
   )
-  return a2a_send_message(DEPOSIT_AGENT_URL, question)
+  return await asyncio.to_thread(a2a_send_message, DEPOSIT_AGENT_URL, question)
 
 
 # ---------------------------------------------------------------------------

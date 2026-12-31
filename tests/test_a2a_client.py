@@ -8,6 +8,7 @@ service is involved.
 from __future__ import annotations
 
 import csv
+import asyncio
 import importlib.util
 import json
 import sys
@@ -234,7 +235,9 @@ def test_a2a_send_message_raises_on_jsonrpc_errors():
 
 def test_ask_deposit_agent_sends_the_minimum_value_to_the_deposit_agent(server, monkeypatch):
   monkeypatch.setattr(loan, "DEPOSIT_AGENT_URL", server.agent_url("deposit"))
-  reply = loan.ask_deposit_agent(4597.61)
+  # The tool is async (it runs the HTTP call in a worker thread so the server's
+  # event loop stays free), so the test drives it with asyncio.run.
+  reply = asyncio.run(loan.ask_deposit_agent(4597.61))
   assert reply == "Yes, the total balance across your deposit accounts is above 4597.61."
   sent = server.received[0]
   assert sent["path"] == "/a2a/deposit"
@@ -250,4 +253,4 @@ def test_ask_deposit_agent_accepts_a_no_from_the_deposit_agent(server, monkeypat
   # The fake answers "No" when the question carries no number; emulate a
   # question that the deposit agent cannot confirm.
   monkeypatch.setattr(loan, "a2a_send_message", lambda url, text: "No, that value is not reached.")
-  assert loan.ask_deposit_agent(999999.99).startswith("No")
+  assert asyncio.run(loan.ask_deposit_agent(999999.99)).startswith("No")
