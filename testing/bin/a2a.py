@@ -5,6 +5,7 @@ from datetime import datetime
 import sys
 from contextlib import contextmanager, ExitStack
 import csv
+import time
 
 @contextmanager
 def output_manager(out, formats):
@@ -35,15 +36,28 @@ def output_csv(response, fh, request_payload):
 
     data = response.json()
     try:
-        artifact = data["result"]["artifacts"][0]
-        text = "".join(part["text"] for part in artifact["parts"])
-        
+        text = response_text(data)
         writer = csv.writer(fh)
         writer.writerow([request_id, text])
     except (KeyError, IndexError, TypeError):
         writer = csv.writer(fh)
         writer.writerow([request_id, "Error: Unexpected response format"])
     fh.flush()
+
+def response_text(data):
+    """The agent's answer: the first artifact's text, or, for a task that ended in another state
+    (for example 'failed' after a model quota error), the status message text with its state, so the
+    results show what actually happened instead of a generic error."""
+    result = data["result"]
+    if "artifacts" in result and len(result["artifacts"]) > 0:
+        return "".join(part["text"] for part in result["artifacts"][0]["parts"])
+    status = result.get("status") or {}
+    state = status.get("state", "unknown")
+    message = status.get("message") or {}
+    text = "".join(part.get("text", "") for part in message.get("parts", []))
+    if text:
+        return f"Task {state}: {text}"
+    raise KeyError("no artifact or status message in the response")
 
 def output_txt(response, fh, request_payload):
     response.raise_for_status()
@@ -57,13 +71,9 @@ def output_txt(response, fh, request_payload):
 
     output_text = ""
     try:
-        if "result" in data and "artifacts" in data["result"] and len(data["result"]["artifacts"]) > 0:
-            artifact = data["result"]["artifacts"][0]
-            output_text = "".join(part["text"] for part in artifact["parts"])
-        else:
-            output_text = str(data) # Fallback for other responses or errors
+        output_text = response_text(data)
     except Exception as e:
-        output_text = f"Error parsing response: {str(e)}"
+        output_text = f"Error parsing response: {str(e)} {str(data)[:500]}"
 
     fh.write(f"Prompt:\n {prompt_text}\n")
     fh.write("\n")
@@ -129,11 +139,12 @@ def handle_prompt_request(url, prompt, task=None, context=None, message=None, ha
     response = requests.post(url, json=payload)
     process_response(response, handles, payload)
 
-def handle_infile(infile, handles):
+def handle_infile(infile, handles, delay=0):
     input_stream = open(infile, 'r') if infile != '-' else sys.stdin
     reader = csv.reader(input_stream)
     
     last_thread_key = None
+    first = True
 
     for row in reader:
         if len(row) >= 2:
@@ -155,6 +166,9 @@ def handle_infile(infile, handles):
                 else:
                     fh.write("-" * 5 + "\n\n")
 
+            if delay and not first:
+                time.sleep(delay)  # stay under a per-minute model quota
+            first = False
             handle_prompt_request(url, prompt, task or None, context or None, message or None, handles)
     if input_stream is not sys.stdin:
         input_stream.close()
@@ -169,6 +183,9 @@ def main():
     parser.add_argument('--message', type=str, help='An optional message id.')
     parser.add_argument('--out', type=str, help='The output file, or - for stdout.')
     parser.add_argument('--in', dest='infile', type=str, help='A CSV file to process, or - for stdin.')
+    parser.add_argument('--delay', type=float, default=0,
+                        help='Seconds to wait between messages when using --in (default 0). '
+                             'Use it to stay under a per-minute model quota.')
     parser.add_argument('--format', nargs='+', choices=['json', 'csv', 'txt'], help='The output format(s).')
 
     args = parser.parse_args()
@@ -200,7 +217,7 @@ def main():
     with output_manager(out, out_formats) as handles:
         try:
             if infile:
-                handle_infile(infile, handles)
+                handle_infile(infile, handles, args.delay)
             elif card:
                 handle_card_request(url, handles)
             elif prompt:
