@@ -51,7 +51,7 @@ from toolbox_core import ToolboxSyncClient
 # Use the Gemini 3.8 Flash model since it performs quickly
 # and handles the processing well.
 # BANK_MODEL lets the lab override the model without editing the code. The VM Lab run
-# used BANK_MODEL=gemini-3.5-flash-lite: the lab project's per-minute input-token
+# used BANK_MODEL=gemini-3.5-flash: the lab project's per-minute input-token
 # quota for gemini-3.8-flash was too low for the approval workflow and answered 429.
 model = os.environ.get("BANK_MODEL", "gemini-3.8-flash")
 

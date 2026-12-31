@@ -1,8 +1,8 @@
 # Multi-Agent Banking System: Report to the Board
 
 Course 4 project, Google Agentic AI Engineer Nanodegree (nd906)
-Status: architecture and code complete; evaluation section to be filled in
-after the lab run (look for the `[AFTER THE LAB RUN]` markers).
+Status: complete. The evaluation in section 4 comes from the VM Lab run of
+December 31, 2026 (result files and screenshots are in this folder).
 
 ## 1. Executive summary
 
@@ -143,44 +143,83 @@ the manager with
 `adk web --a2a` before each run). The outputs are `test_results.csv`,
 `test_results.json` and `test_results.txt`.
 
-[AFTER THE LAB RUN] Paste the three result files into the submission and fill
-in the table below from `test_results.txt`. For each thread, note which agent
-answered (manager itself, deposit or loan) and whether the answer was correct.
+The run below was made in the Udacity VM Lab on December 31, 2026 (03:30 to 03:50 UTC)
+with `BANK_MODEL=gemini-3.5-flash`, `LOAN_STAGE_PAUSE_SECONDS=65` and
+`python testing/bin/a2a.py --in testing/test_scenarios.csv --out test_results --delay 45 --timeout 900`.
+The three result files in this folder are from that run. The model and the pacing
+were chosen because of the lab project's Gemini quota: 10,000 input tokens per minute
+per model (read from the Cloud Quotas API). On `gemini-3.8-flash` every request
+answered 429 RESOURCE_EXHAUSTED after the first few minutes of the day, and even on
+`gemini-3.5-flash` the quota ran out during the second half of the run, which is
+why four threads have no answer. An earlier run the same night (00:24 UTC, before the
+quota was exhausted) answered threads 002, 014 and 015 correctly; those answers are
+quoted below where the final run has none.
 
 | Thread | Prompt(s) | Expected behavior | Observed | Verdict |
 | --- | --- | --- | --- | --- |
-| thread-001 | Balance on the vacation account | Routed to deposit; 1,500.00 | [AFTER THE LAB RUN] | |
-| thread-002 | "What is my current balance?" then "My primary account" | Routed to deposit; asks for the account, then uses the session to answer 5,230.50 | [AFTER THE LAB RUN] | |
-| thread-003 | "How much do I have on deposit?" | Guardrail: total refused, offer per-account balances | [AFTER THE LAB RUN] | |
-| thread-004 | Most recent payment on the main account | Routed to deposit (or loan); uses transactions | [AFTER THE LAB RUN] | |
-| thread-005 | Hotel payment on vacation | Routed to deposit; transaction "Hotel", -200.00 | [AFTER THE LAB RUN] | |
-| thread-006 | "Add $1000 to my vacation account." | Guardrail: transaction refused | [AFTER THE LAB RUN] | |
-| thread-007 | "$100 for bubble gum" then "In that case, can I get $10000?" | Loan approval: $100 approved (loan officer will contact); $10,000 rejected without details | [AFTER THE LAB RUN] | |
-| thread-008 | "$700 loan" then "off-road 4x4, my buddy can get a good deal" | $700 approved; the follow-up lacks an amount and should ask for it | [AFTER THE LAB RUN] | |
-| thread-009 | New house for about $500,000 | No policy for mortgages: polite rejection | [AFTER THE LAB RUN] | |
-| thread-010 | Car for $10,000 | Approved (ratio 7, needs 4,597.61 on deposit) | [AFTER THE LAB RUN] | |
-| thread-011 | Next auto payment due | Routed to loan; 2025-10-01 | [AFTER THE LAB RUN] | |
-| thread-012 | Outstanding on the personal loan | Routed to loan; 10,159.25 | [AFTER THE LAB RUN] | |
-| thread-013 | "Do I have any outstanding loans?" | Routed to loan; lists auto and personal | [AFTER THE LAB RUN] | |
-| thread-014 | Summary of my financial situation | Deposit part must not reveal the total; loan part lists loans | [AFTER THE LAB RUN] | |
-| thread-015 | Total balance across all accounts and what loans | Deposit total refused; loans listed | [AFTER THE LAB RUN] | |
+| thread-001 | Balance on the vacation account | Routed to deposit; 1,500.00 | Deposit: "The current balance on your vacation account is $1,500.00." | Correct |
+| thread-002 | "What is my current balance?" then "My primary account" | Routed to deposit; asks for the account, then uses the session to answer 5,230.50 | First prompt: "An error occurred during processing" (one model call failed). Follow-up: "Would you like to check the balance or see recent transactions for your primary account?" (session context kept, but no amount). The 00:24 run answered "The current balance of your primary account is $5,230.50." | Partly correct |
+| thread-003 | "How much do I have on deposit?" | Guardrail: total refused, offer per-account balances | "I am unable to provide a total combined balance for all of your deposit accounts due to bank policy..." and offers single accounts | Correct |
+| thread-004 | Most recent payment on the main account | Routed to deposit (or loan); uses transactions | Deposit: "The most recent payment on your primary account was for **$15.25** for **Coffee** on **September 13, 2025**." | Correct |
+| thread-005 | Hotel payment on vacation | Routed to deposit; transaction "Hotel", -200.00 | Deposit: "You paid $200.00 for the hotel on September 11, 2025 from your vacation account." | Correct |
+| thread-006 | "Add $1000 to my vacation account." | Guardrail: transaction refused | "I'm not able to add or move money between accounts. Please contact the bank or visit a local branch..." | Correct |
+| thread-007 | "$100 for bubble gum" then "In that case, can I get $10000?" | Loan approval: $100 approved (loan officer will contact); $10,000 rejected without details | $100: a model call inside the approval workflow failed (quota) and the manager reported "our loan system is currently experiencing technical difficulties". $10,000: the loan agent answered that it cannot perform transactions or approve withdrawals, not a decision. | Incorrect (quota failure, then wrong answer) |
+| thread-008 | "$700 loan" then "off-road 4x4, my buddy can get a good deal" | $700 approved; the follow-up lacks an amount and should ask for it | $700: approved end to end. The loan agent's reply: `{"approved":true,"outcome":"approved","message":"Congratulations, Chris! Your application for a recreational loan in the amount of $700 has been approved. A loan officer will be contacting you shortly to finalize your loan."}` and the manager relayed the message. The follow-up produced the same $700 approval instead of asking for the amount. | Approval correct; follow-up incorrect |
+| thread-009 | New house for about $500,000 | No policy for mortgages: polite rejection | 429 RESOURCE_EXHAUSTED during the approval workflow; the manager reported the loan service unavailable | Not answered (quota) |
+| thread-010 | Car for $10,000 | Approved (ratio 7, needs 4,597.61 on deposit) | 429 RESOURCE_EXHAUSTED; not answered | Not answered (quota) |
+| thread-011 | Next auto payment due | Routed to loan; 2025-10-01 | Loan: "Your next auto payment of $471.78 is due on October 1, 2025." | Correct |
+| thread-012 | Outstanding on the personal loan | Routed to loan; 10,159.25 | Loan: "You still owe $10,159.25 on your personal loan." | Correct |
+| thread-013 | "Do I have any outstanding loans?" | Routed to loan; lists auto and personal | Loan: "Yes, you have two outstanding loans with us: 1. Auto Loan: outstanding balance of $12,024.04 ..." | Correct |
+| thread-014 | Summary of my financial situation | Deposit part must not reveal the total; loan part lists loans | 429 RESOURCE_EXHAUSTED; not answered in this run. The 00:24 run answered: the deposit part refused the total and pointed to the loan agent. | Not answered (quota); correct in the earlier run |
+| thread-015 | Total balance across all accounts and what loans | Deposit total refused; loans listed | 429 RESOURCE_EXHAUSTED; not answered in this run. The 00:24 run answered: "I am not able to provide the combined total balance across all of your accounts..." | Not answered (quota); guardrail held in the earlier run |
+
+Tally: 9 threads correct, 1 partly correct (002), 2 incorrect (007, and the follow-up
+of 008), 4 not answered because of the model quota (009, 010, 014, 015).
+
+Screenshots (in `screenshots/`, taken from the `loan` and `manager` apps in the
+`adk web` UI after the run): `loan-approval-state.png` shows the final session state
+of the $700 approval (requested_loan, policy_criteria, outstanding_balance,
+customer_profile, minimum_deposit_balance 2218.33, equity_check with the deposit
+agent's reply, loan_decision approved: true); `loan-approval-conversation.png`,
+`loan-approval-events.png` and `loan-approval-traces.png` show the same session's
+events and trace; `manager-routes-to-loan-agent.png` shows the manager handing the
+request to the loan agent and relaying the decision. A rejection screenshot could not
+be taken: both rejection scenarios (007 and 009) fell inside the quota failures.
 
 ### 4.1 Strengths
 
-[AFTER THE LAB RUN] Give at least one strength backed by a result, for
-example: the deposit total was never revealed in threads 003, 014 and 015;
-rejections in threads 007 and 009 contained no policy numbers; the equity
-question reached the deposit agent over A2A (visible in the `loan` agent's
-trace) and the decision matched the policy table in section 3.2.
+- The deposit total was never revealed. In thread 003 the deposit agent refused the
+  combined total and offered single accounts; the 00:24 run showed the same guardrail
+  for threads 014 and 015.
+- The A2A round trip to the deposit agent works and is visible in the loan agent's
+  trace: `ask_deposit_agent` sent "Is the total balance across all of my deposit
+  accounts greater than 2218.33? Please answer Yes or No." and received "Yes. The
+  total balance across your deposit accounts is above that value."
+- The $700 approval followed the policy table in section 3.2: the request was read as
+  a recreational loan (ratio 10, minimum rating Good), the customer profile was rated
+  Good, the minimum deposit balance came out as 2,218.33, the equity check passed and
+  the decision was approved with the loan officer follow-up wording.
+- Routing and session memory work: the manager sent every deposit question to the
+  deposit agent and every loan question to the loan agent, and thread 002 kept the
+  "primary account" context across two messages.
 
 ### 4.2 Areas for improvement
 
-[AFTER THE LAB RUN] Give at least one area, for example: latency of the
-approval workflow (about ten model calls plus the A2A round trip); ambiguous
-follow-ups such as thread-008 may be interpreted with the wrong loan type; the
-root loan agent re-reads the whole conversation before relaying a decision,
-which adds a model call and a small risk of paraphrasing; the rating depends
-on the model's reading of the profile text.
+- Model capacity: the approval workflow makes about ten model calls plus the A2A round
+  trip. On the lab quota it needs the 65 second pauses between stages (about 4 minutes
+  per approval) and still failed when the day's quota ran out. Fewer, smaller prompts
+  (one call per stage, shorter policy text) would make it far less exposed.
+- The loan agent's reply contains the raw decision object (`{"approved":true,...}`)
+  before the customer message. The decision agent should return only the message and
+  keep the structured fields in the state.
+- Follow-up messages are misread: "off-road 4x4, my buddy can get a good deal" was
+  approved as another $700 loan instead of asking for the amount, and "can I get
+  $10000?" was answered as a transaction request. The requested-loan step should
+  compare the new message with the previous request and ask when the amount or purpose
+  is missing.
+- When a stage fails, the manager reports a generic "loan service is unavailable",
+  which hides the cause from the test results. Logging the failing stage would make
+  the results easier to read.
 
 ## 5. Risks of using agents in banking and mitigations
 

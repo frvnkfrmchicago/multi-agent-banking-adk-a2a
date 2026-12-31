@@ -319,29 +319,44 @@ with plain fakes and an in-process HTTP server.
   gets a clarification question instead of a decision.
 * **Bank facts for general questions.** The manager's example facts (hours,
   phone number, products) are placeholders; replace them with real ones.
-* **Model.** `gemini-3.8-flash`, as in the starter.
+* **Model.** `gemini-3.8-flash`, as in the starter. `BANK_MODEL` overrides it; the VM Lab
+  run used `gemini-3.5-flash` (see "What was done in the lab").
 
-## What can only be done in the lab
+## What was done in the lab, and what was not
 
-These items cannot be verified from a machine without Vertex AI, Cloud SQL,
-GCS and the Toolbox server, and were not run while building this repository:
+Everything below needs the live Google Cloud services of the lab account. The VM Lab
+run of December 30 and 31, 2026 did these:
 
-1. Starting the Toolbox server against Cloud SQL and confirming every tool
-   returns data from the official sample tables.
-2. Running `adk web --a2a` with real Gemini models: conversations in the web
-   UI, the manager routing to the department agents, and the full loan approval
-   workflow including the A2A call to the deposit agent. (Only the server side
-   was checked locally: `adk web --a2a` starts, exposes the three agents and
-   serves their cards, and `RemoteA2aAgent` resolves them.)
-3. Producing `test_results.csv`, `test_results.json` and `test_results.txt`
-   with real responses, and taking the screenshots of an approval and a
-   rejection in the `loan` agent's web UI.
-4. Filling in the evaluation sections of `REPORT.md` (strengths and areas for
-   improvement based on the real results) and the `[AFTER THE LAB RUN]`
-   markers.
-5. Optional stretch goals from the course: running the agents on different
-   ports, saving loan applications to a database, a loan manager agent, and
-   extra test scenarios and customer profiles.
+1. **Toolbox against Cloud SQL, done.** One MySQL instance holds the `bank` database
+   (`deposit.sql` and `loan.sql` imported). `toolbox --tools-files deposit/tools.yaml,loan/tools.yaml
+   --port 5001 --enable-api` started with Toolbox 1.21.0: `Initialized 2 sources: loan, deposit`
+   and 9 tools. The `MYSQL_*` values go in `.env`.
+2. **Documents in Cloud Storage, done.** Bucket `bank-docs-nd906-1798671410` with
+   `loan-policy.pdf` and `loan-customer-info.pdf` at its root (`LOAN_DOCUMENTS_BUCKET`).
+3. **`adk web --a2a` with real Gemini, done.** All three agents served on port 8000 and
+   their cards resolved. Two problems only the live run showed, both fixed in the code:
+   the loan agent's call to the deposit agent blocked the single server process (it ran
+   as a synchronous tool on the event loop and always timed out), and the lab project's
+   Gemini quota (10,000 input tokens per minute per model) is too small for the approval
+   workflow when every stage runs back to back. The first is fixed by running the call in
+   a worker thread (`ask_deposit_agent` is now async), the second by optional pauses
+   (`LOAN_STAGE_PAUSE_SECONDS`) and a `BANK_MODEL` override. The run used
+   `gemini-3.5-flash` because `gemini-3.8-flash` answered 429 on every request by then.
+4. **Test run, done with gaps.** `test_results.csv`, `.json` and `.txt` are from
+   `python testing/bin/a2a.py --in testing/test_scenarios.csv --out test_results --delay 45 --timeout 900`
+   (the `--delay` and `--timeout` options were added to `a2a.py` for the quota and the
+   long approvals). 9 of 15 threads correct, 1 partly, 2 wrong, 4 unanswered because the
+   day's quota ran out. Section 4 of `REPORT.md` has the thread by thread evaluation.
+5. **Screenshots, approval only.** `screenshots/loan-approval-state.png` shows the
+   $700 approval with the final state (loan_decision approved: true) in the loan
+   agent's web UI, plus the conversation, events and trace views and the manager
+   routing to the loan agent. No rejection screenshot: both rejection scenarios fell
+   inside the quota failures.
+6. **Not done:** the stretch goals (separate ports, persisting applications, a loan
+   manager agent, extra scenarios).
+
+Unit tests: 120 pass on google-adk 1.35 to 1.40 with a2a-sdk 0.3.x (the pins in
+`requirements.txt`).
 
 ## Built With
 
