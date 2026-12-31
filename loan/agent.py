@@ -1,5 +1,7 @@
+import asyncio
 import os
 from google.adk.agents import Agent
+from google.adk.agents.callback_context import CallbackContext
 from google.adk.sessions import InMemorySessionService
 
 # The tools and the loan approval sub-agent live in loan.py, in this same
@@ -36,6 +38,22 @@ sub_agents = [
 # quota for gemini-3.8-flash was too low for the approval workflow and answered 429.
 model = os.environ.get("BANK_MODEL", "gemini-3.8-flash")
 
+# When the manager routes a loan request here, its own model call and this
+# agent's first model call happen within seconds of each other. The VM Lab
+# project's Gemini quota is 10,000 input tokens per minute, so the two together
+# can exceed it. With LOAN_STAGE_PAUSE_SECONDS set, this callback waits before
+# the agent's first model call so that it starts in a new one-minute window. The
+# default is 0, which adds no waiting (same variable as the PauseAgents in
+# loan.py).
+STAGE_PAUSE_SECONDS = float(os.environ.get("LOAN_STAGE_PAUSE_SECONDS", "0"))
+
+
+async def wait_for_quota_window(callback_context: CallbackContext):
+  if STAGE_PAUSE_SECONDS > 0:
+    await asyncio.sleep(STAGE_PAUSE_SECONDS)
+  return None  # None means: go on and run the agent
+
+
 # Create our agent
 root_agent = Agent(
     name="loan",
@@ -48,4 +66,5 @@ root_agent = Agent(
     instruction=instruction,
     tools=tools,
     sub_agents=sub_agents,
+    before_agent_callback=wait_for_quota_window,
 )
