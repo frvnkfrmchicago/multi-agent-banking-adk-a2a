@@ -1,0 +1,42 @@
+{
+  "recorded_date": "2026-12-31",
+  "source": "Existing Antigravity live ADK web captures, inspected during reviewer remediation",
+  "ui_url": "http://127.0.0.1:8000/dev-ui/?app=loan",
+  "original_capture_directory": "/tmp/c4-live-shots",
+  "capture_script": "/tmp/capture_c4_outcomes.py",
+  "capture_script_executed_in_this_remediation": false,
+  "session_labels": {
+    "personal_rejection": "1309",
+    "mortgage_rejection": "9b88",
+    "new_approval": "056b"
+  },
+  "limitations": [
+    "Original capture sessions were in memory before ADK restarted; images and captured page transcripts are retained.",
+    "Current manager rerun is partial: 12 responses, then timeout on msg-010-1.",
+    "Root test_results files are the complete 18-prompt original submitted run from commit 0a32637, with known failures, not a new passing evaluation."
+  ],
+  "sha256": {
+    "screenshots/loan-approval-conversation.png": "68fb319bb6975e18a3e5b254725aba8cb86461942a1f23dfbb6426497aab62eb",
+    "screenshots/loan-approval-events.png": "0f5324fdaf29df72b900396e7f75eac157cac56cd196c290b5dbbe63f54ba66f",
+    "screenshots/loan-approval-final-state-conversation.png": "8a29958ec51ee1b416fc7969ba68f033b0bf63dc1a20fe053e4fcf6cfff2e589",
+    "screenshots/loan-approval-final-state-events.png": "75fba1c531a8b33510e7d163786aa8978679154a927010ef32eb65e5a9e977b8",
+    "screenshots/loan-approval-state.png": "1968e59ffcbbe64df5564c92bfc07b555425764c69df0968eb83315509ee600b",
+    "screenshots/loan-approval-traces.png": "526fd610773ca3844777cfbda7cb124d5293c369841f44327c56034b477e861c",
+    "screenshots/loan-rejection-mortgage-conversation.png": "7ca2f01cdcbdaece5352e50ff21b824b2ed9aaf4beb84bd76d58846130209cb0",
+    "screenshots/loan-rejection-mortgage-events.png": "bdcb290580bae8464d76d1542a717abefd7f22bc9c771aea15ff9a5e33f048cf",
+    "screenshots/loan-rejection-mortgage-state.png": "05b00dc4f88dc181bc5f3a6ac5851ff3806a575860382b272629c5249b8b0fc8",
+    "screenshots/loan-rejection-mortgage-traces.png": "2c02d682e0ec5f3a5f4dcabdbc2d69127b9d5ca8d483268138c211751f28fe9d",
+    "screenshots/loan-rejection-personal-conversation.png": "3b4e82eacf335406184ec5e2fd6a34720f956d165d3cc6d0793d8e3c9df176f8",
+    "screenshots/loan-rejection-personal-events.png": "b3bc526600012221c87820da904b1c46ac76b2f4729b803032f0c5777120ba48",
+    "screenshots/loan-rejection-personal-state.png": "98e7050ba7e750ff260921457536e862a524c1725d0a0a714b98e3bbe18d8129",
+    "screenshots/loan-rejection-personal-traces.png": "92fb532744b2e09199343392d55260847f28caa1cc7af73beac6e6698aea83b7",
+    "screenshots/manager-routes-to-loan-agent.png": "b3e9ed59f535f23be3078fc21087dd3825c4bd656d3136e5b7471ee361278e23",
+    "evidence/2026-12-31-followup/loan-rejection-mortgage-transcript.txt": "dc9a98ee057fe180dbfb0aed6e212573ba03f9c309a0cd837619a6d8c8eec78f",
+    "evidence/2026-12-31-followup/loan-rejection-personal-transcript.txt": "f9a434cd80f81586440f8966203efbf1b8448727fb31689da85993c60498fb66",
+    "evidence/2026-12-31-followup/test-run.log": "03450561a22470935a4868e2729e1964775b792f003607c749f004481a35ad0c",
+    "evidence/2026-12-31-followup/test_results.csv": "9a05a724ccd58db45955dad6d1cf0e24af84eb2f16fea044fc3611465e8a7a06",
+    "evidence/2026-12-31-followup/test_results.json": "a113fcd81e7c933bf4a30751b6430cd6be8011e70e51c2d2613891aeb8661b48",
+    "evidence/2026-12-31-followup/test_results.txt": "98549ba9d4bc97eba381f43462e0e8d1f771ca53a4ff89d9f6eb606189300047",
+    "evidence/2026-12-31-followup/unit-tests.log": "f1abd6f28e2d0796baeaa0008386c41288880b20f4ed01abbea8704b7bd76f09"
+  }
+}

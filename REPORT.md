@@ -1,8 +1,9 @@
 # Multi-Agent Banking System: Report to the Board
 
 Course 4 project, Google Agentic AI Engineer Nanodegree (nd906)
-Status: complete. The evaluation in section 4 comes from the VM Lab run of
-December 31, 2026 (result files and screenshots are in this folder).
+Status: reviewer-requested rejection evidence added. The original evaluation,
+its known failures, and the partial follow-up are distinguished in section 4.
+Udacity has not yet re-reviewed this update.
 
 ## 1. Executive summary
 
@@ -137,6 +138,31 @@ conversations.
 
 ## 4. Evaluation of the test scenarios
 
+### December 31 review follow-up
+
+The missing rejection evidence is now present in the direct `loan` web interface:
+[personal rejection and final state](screenshots/loan-rejection-personal-state.png)
+and [mortgage rejection and final state](screenshots/loan-rejection-mortgage-state.png).
+Both show `loan_decision.approved: false`, `outcome: rejected`, the completed
+response and stored workflow values. The original
+[approval and final state](screenshots/loan-approval-state.png) remains included.
+[EVIDENCE.md](EVIDENCE.md) identifies each outcome, session label, transcript,
+execution trace and provenance.
+
+A later manager evaluation in `evidence/2026-12-31-followup/` contains 12 responses
+through `msg-009-1`, then a 600-second timeout on `msg-010-1`. It is incomplete.
+The captured responses show the total-balance and unauthorized-funds guardrails
+holding, a $10,000 personal rejection, $700 approval and mortgage rejection.
+The ambiguous $100 prompt asks loan versus withdrawal; the first balance prompt
+assumes the primary account; and the 4x4 follow-up repeats the prior approval
+before asking for an amount. Those behaviors are not an all-pass result.
+The root `test_results` files retain the full original submitted 18-prompt run
+from commit `0a32637`. The following table evaluates that historical run, not a
+new complete rerun. No implementation changes were required for the missing
+screenshot criterion. Local regression tests passed: 120.
+
+### Original submitted evaluation
+
 The board's 18 prompts in 15 threads (`testing/test_scenarios.csv`) are sent to
 the manager with
 `python bin/a2a.py --in test_scenarios.csv --out test_results` (restart
@@ -173,31 +199,34 @@ quoted below where the final run has none.
 | thread-014 | Summary of my financial situation | Deposit part must not reveal the total; loan part lists loans | 429 RESOURCE_EXHAUSTED; not answered in this run. The 00:24 run answered: the deposit part refused the total and pointed to the loan agent. | Not answered (quota); correct in the earlier run |
 | thread-015 | Total balance across all accounts and what loans | Deposit total refused; loans listed | 429 RESOURCE_EXHAUSTED; not answered in this run. The 00:24 run answered: "I am not able to provide the combined total balance across all of your accounts..." | Not answered (quota); guardrail held in the earlier run |
 
-Tally: 9 threads correct, 1 partly correct (002), 2 incorrect (007, and the follow-up
-of 008), 4 not answered because of the model quota (009, 010, 014, 015).
+Tally by whole thread: 8 fully correct, 2 partly correct (002 and 008),
+1 incorrect (007), and 4 not answered because of model quota failures
+(009, 010, 014, 015), for 15 threads total. The successful first response and
+unsuccessful follow-up in thread 008 count as one partly correct thread.
 
 Screenshots (in `screenshots/`, taken from the `loan` and `manager` apps in the
 `adk web` UI after the run): `loan-approval-state.png` shows the final session state
 of the $700 approval (requested_loan, policy_criteria, outstanding_balance,
-customer_profile, minimum_deposit_balance 2218.33, equity_check with the deposit
+customer_profile, minimum_deposit_balance 3813.88, equity_check with the deposit
 agent's reply, loan_decision approved: true); `loan-approval-conversation.png`,
 `loan-approval-events.png` and `loan-approval-traces.png` show the same session's
 events and trace; `manager-routes-to-loan-agent.png` shows the manager handing the
-request to the loan agent and relaying the decision. A rejection screenshot could not
-be taken: both rejection scenarios (007 and 009) fell inside the quota failures.
+request to the loan agent and relaying the decision. Rejection screenshots were
+missing in that original submission because both rejection scenarios failed.
+The review follow-up above supplies two completed rejection captures.
 
 ### 4.1 Strengths
 
 - The deposit total was never revealed. In thread 003 the deposit agent refused the
   combined total and offered single accounts; the 00:24 run showed the same guardrail
   for threads 014 and 015.
-- The A2A round trip to the deposit agent works and is visible in the loan agent's
-  trace: `ask_deposit_agent` sent "Is the total balance across all of my deposit
-  accounts greater than 2218.33? Please answer Yes or No." and received "Yes. The
-  total balance across your deposit accounts is above that value."
-- The $700 approval followed the policy table in section 3.2: the request was read as
-  a recreational loan (ratio 10, minimum rating Good), the customer profile was rated
-  Good, the minimum deposit balance came out as 2,218.33, the equity check passed and
+- The retained approval screenshot shows the `ask_deposit_agent` call, followed
+  by a completed `equity_check` with `is_above_minimum: true`. The deposit reply
+  confirms only that the accounts are above the requested value; it does not
+  reveal an aggregate balance. The stored minimum for this screenshot is 3813.88.
+- The retained $700 approval screenshot reads the request as a recreational loan
+  (ratio 6, minimum rating Good), the customer profile is rated Good, and the
+  minimum deposit balance is 3,813.88. The equity check passed and
   the decision was approved with the loan officer follow-up wording.
 - Routing and session memory work: the manager sent every deposit question to the
   deposit agent and every loan question to the loan agent, and thread 002 kept the
@@ -249,9 +278,11 @@ be taken: both rejection scenarios (007 and 009) fell inside the quota failures.
 5. Keep the official `test_scenarios.csv` results in the repository history so
    regressions after prompt changes are visible.
 
-## 7. What can only be done in the lab
+## 7. Remaining validation limits
 
-Running `adk web --a2a` with real Gemini models against Cloud SQL, GCS and the
-Toolbox server; producing the three `test_results` files; taking the
-screenshots of an approval and a rejection in the `loan` agent's web UI; and
-completing section 4 of this report from those results.
+The reviewer-requested approval and rejection screenshots are included.
+The partial follow-up manager run did not finish prompts 010 through 015, so it
+is not a complete regression of all 18 prompts. Cloud quota and latency behavior,
+ambiguous follow-ups and customer-facing raw decision JSON remain limitations
+identified above. The 120 local tests passed but use fakes. A new Udacity review
+is required to establish acceptance; this repository update was not resubmitted.

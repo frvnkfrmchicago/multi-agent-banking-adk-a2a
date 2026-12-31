@@ -1,0 +1,13 @@
+........................................................................ [ 60%]
+................................................                         [100%]
+=============================== warnings summary ===============================
+manager/agent.py:41
+  /Users/franklawrencejr./Documents/Codex/2026-12-31/i-need-you-to-do-two/work/banking-review/manager/agent.py:41: UserWarning: [EXPERIMENTAL] RemoteA2aAgent: ADK Implementation for A2A support (A2aAgentExecutor, RemoteA2aAgent and corresponding supporting components etc.) is in experimental mode and is subject to breaking changes. A2A protocol and SDK are themselves not experimental. Once it's stable enough the experimental mode will be removed. Your feedback is welcome.
+    RemoteA2aAgent(
+
+manager/agent.py:51
+  /Users/franklawrencejr./Documents/Codex/2026-12-31/i-need-you-to-do-two/work/banking-review/manager/agent.py:51: UserWarning: [EXPERIMENTAL] RemoteA2aAgent: ADK Implementation for A2A support (A2aAgentExecutor, RemoteA2aAgent and corresponding supporting components etc.) is in experimental mode and is subject to breaking changes. A2A protocol and SDK are themselves not experimental. Once it's stable enough the experimental mode will be removed. Your feedback is welcome.
+    RemoteA2aAgent(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+120 passed, 2 warnings in 6.04s

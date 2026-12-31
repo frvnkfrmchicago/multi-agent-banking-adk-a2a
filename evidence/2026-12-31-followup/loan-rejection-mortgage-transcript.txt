@@ -1,0 +1,151 @@
+menu
+Agent Development Kit1.35.2
+info_outline
+robot_2
+loan
+arrow_drop_down
+edit
+chat
+[9b88] I'm looking to buy a new house for about $500,000.
+arrow_drop_down
+add_comment
+New Session
+light_mode
+account_circle
+Info
+State
+Artifacts
+Evals
+__session_metadata__:
+displayName: "I'm looking to buy a new house for about $500,000."
+requested_loan:
+loan_type: "mortgage"
+amount: 500000
+summary: "The customer is requesting a $500,000 mortgage loan to purchase a new home."
+policy_criteria:
+policy_found: false
+loan_category: ""
+debt_to_equity_ratio: 0
+minimum_rating: ""
+customer_profile:
+customer_name: "Chris Scott"
+rating: "Good"
+summary: "Chris Scott has taken out eight loans over ten years with the bank and has an overall history of occasional late payments averaging two to three times a year."
+outstanding_balance:
+total_outstanding_balance: 22183.29
+minimum_deposit_balance: 0
+equity_check:
+is_above_minimum: true
+deposit_agent_reply: "Yes, the total balance across your deposit accounts is above that value."
+loan_decision:
+approved: false
+outcome: "rejected"
+message: "Thank you for considering us for your financing needs. We appreciate your application for a $500,000 loan, but unfortunately, we are unable to approve your request at this time. Thank you for your time and for banking with us."
+Events
+Traces
+add
+Filter
+radio_button_unchecked
+Streaming
+#1
+
+I'm looking to buy a new house for about $500,000.
+
+person
+#2
+robot_2
+bolt
+transfer_to_agent
+#3
+robot_2
+check
+transfer_to_agent
+#4
+robot_2
+
+{ "loan_type": "mortgage", "amount": 500000, "summary": "The customer is requesting a $500,000 mortgage loan to purchase a new home." }
+
+data_object
+State: requested_loan
+#5
+N
+#6
+robot_2
+bolt
+load_customer_profile
+#7
+robot_2
+check
+load_customer_profile
+#8
+robot_2
+bolt
+load_loan_policy
+#9
+robot_2
+check
+load_loan_policy
+#10
+robot_2
+
+{ "policy_found": false, "loan_category": "", "debt_to_equity_ratio": 0, "minimum_rating": "" }
+
+data_object
+State: policy_criteria
+#11
+robot_2
+
+{ "customer_name": "Chris Scott", "rating": "Good", "summary": "Chris Scott has taken out eight loans over ten years with the bank and has an overall history of occasional late payments averaging two to three times a year." }
+
+data_object
+State: customer_profile
+#12
+robot_2
+bolt
+get-total-outstanding-balance
+#13
+robot_2
+check
+get-total-outstanding-balance
+#14
+robot_2
+
+{"total_outstanding_balance":22183.29}
+
+data_object
+State: outstanding_balance
+#15
+N
+#16
+robot_2
+
+Computed the minimum deposit balance required for this application.
+
+data_object
+State: minimum_deposit_balance
+#17
+robot_2
+bolt
+ask_deposit_agent
+#18
+robot_2
+check
+ask_deposit_agent
+#19
+robot_2
+
+{ "is_above_minimum": true, "deposit_agent_reply": "Yes, the total balance across your deposit accounts is above that value." }
+
+data_object
+State: equity_check
+#20
+robot_2
+
+{"approved":false,"outcome":"rejected","message":"Thank you for considering us for your financing needs. We appreciate your application for a $500,000 loan, but unfortunately, we are unable to approve your request at this time. Thank you for your time and for banking with us."}
+
+data_object
+State: loan_decision
+send
+attach_file
+more_vert
+call

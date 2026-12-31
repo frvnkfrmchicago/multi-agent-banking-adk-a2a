@@ -345,18 +345,23 @@ run of December 30 and 31, 2026 did these:
 4. **Test run, done with gaps.** `test_results.csv`, `.json` and `.txt` are from
    `python testing/bin/a2a.py --in testing/test_scenarios.csv --out test_results --delay 45 --timeout 900`
    (the `--delay` and `--timeout` options were added to `a2a.py` for the quota and the
-   long approvals). 9 of 15 threads correct, 1 partly, 2 wrong, 4 unanswered because the
-   day's quota ran out. Section 4 of `REPORT.md` has the thread by thread evaluation.
-5. **Screenshots, approval only.** `screenshots/loan-approval-state.png` shows the
-   $700 approval with the final state (loan_decision approved: true) in the loan
-   agent's web UI, plus the conversation, events and trace views and the manager
-   routing to the loan agent. No rejection screenshot: both rejection scenarios fell
-   inside the quota failures.
+   long approvals). 8 of 15 threads fully correct, 2 partly correct, 1 incorrect and 4 unanswered
+   because of quota failures. Section 4 of `REPORT.md` has the thread by thread evaluation.
+5. **Screenshots, approval and rejection.** The original
+   `screenshots/loan-approval-state.png` shows the $700 approval and full stored state.
+   The later `screenshots/loan-rejection-personal-state.png` and
+   `screenshots/loan-rejection-mortgage-state.png` show completed rejections with
+   `loan_decision.approved: false`, the response and all stored workflow values.
+   See [EVIDENCE.md](EVIDENCE.md) for labeled outcomes, transcripts and provenance.
+   Root result files preserve the original submitted run. A separate partial
+   follow-up (12 responses, then timeout) is preserved under
+   `evidence/2026-12-31-followup/`; it is not presented as a complete passing rerun.
 6. **Not done:** the stretch goals (separate ports, persisting applications, a loan
    manager agent, extra scenarios).
 
-Unit tests: 120 pass on google-adk 1.35 to 1.40 with a2a-sdk 0.3.x (the pins in
-`requirements.txt`).
+Unit tests: 120 passed in the December 31 remediation with the existing project
+environment. See `evidence/2026-12-31-followup/unit-tests.log`. These use fakes and
+do not replace live cloud or screenshot evidence.
 
 ## Built With
 
