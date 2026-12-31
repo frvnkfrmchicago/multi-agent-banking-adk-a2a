@@ -1,5 +1,8 @@
-a2a-sdk>=0.3.6
-google-adk>=1.17.0
+# Upper bounds: verified with google-adk 1.40 / 1.35 and a2a-sdk 0.3.x. With google-adk 2.x and
+# a2a-sdk 1.x (what an unpinned install gives today) four tests fail (agent card validation and
+# the toolbox loading path), so keep to the 1.x lines until the code is updated for them.
+a2a-sdk>=0.3.6,<1
+google-adk>=1.17.0,<2
 toolbox-core>=1.2.0
 # Used by loan/loan.py: text extraction from the policy and customer PDFs, and
 # the A2A message/send call from the loan agent to the deposit agent
